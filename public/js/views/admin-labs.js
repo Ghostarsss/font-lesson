@@ -1,0 +1,18 @@
+// 管理员档案维护：发布/下架、开放规则、占用、临时关闭预览确认
+Views.adminLabs = async function(el){
+  el.innerHTML=UI.loading();
+  try{ const d=await Api.get('/api/labs');
+    el.innerHTML=`<div class="card"><h2>档案维护与开放配置</h2>${d.items.map(l=>`<div class="card"><strong>${Utils.esc(l.name)}</strong> ${l.published?'已发布':'未发布'}
+    <div class="row"><button data-pub="${l.id}">发布</button><button class="secondary" data-off="${l.id}">下架</button></div>
+    <form data-rule="${l.id}"><div class="row"><div><label>星期(1-5)</label><input name="weekday" type="number" min="0" max="6" value="1"></div><div><label>开始</label><input name="startTime" value="08:00"></div><div><label>结束</label><input name="endTime" value="22:00"></div></div><button type="submit">添加开放规则</button></form>
+    <form data-occ="${l.id}"><div class="row"><div><label>类型</label><select name="kind"><option value="teaching">教学占用</option><option value="maintenance">计划维护</option></select></div><div><label>开始</label><input name="startAt" type="datetime-local"></div><div><label>结束</label><input name="endAt" type="datetime-local"></div></div><button type="submit">登记占用</button></form>
+    <form data-closure="${l.id}"><div class="row"><div><label>关闭开始</label><input name="startAt" type="datetime-local"></div><div><label>关闭结束</label><input name="endAt" type="datetime-local"></div><div><label>原因</label><input name="reason"></div></div><button type="button" data-preview="${l.id}">预览影响</button> <button type="submit">确认关闭</button><div id="prev-${l.id}"></div></form></div>`).join('')}</div>`;
+    el.querySelectorAll('[data-pub]').forEach(b=>b.addEventListener('click',async()=>{ try{ await Api.post(`/api/labs/${b.dataset.pub}/publish`); UI.toast('已发布'); Views.adminLabs(el);}catch(e){UI.toast(e.message);} }));
+    el.querySelectorAll('[data-off]').forEach(b=>b.addEventListener('click',async()=>{ try{ await Api.post(`/api/labs/${b.dataset.off}/offline`); UI.toast('已下架'); Views.adminLabs(el);}catch(e){UI.toast(e.message);} }));
+    el.querySelectorAll('form[data-rule]').forEach(f=>f.addEventListener('submit',async e=>{ e.preventDefault(); const fd=new FormData(f); try{ await Api.post(`/api/labs/${f.dataset.rule}/open-rules`,{weekday:Number(fd.get('weekday')),startTime:fd.get('startTime'),endTime:fd.get('endTime')}); UI.toast('规则已添加'); }catch(err){UI.toast(err.message);} }));
+    el.querySelectorAll('form[data-occ]').forEach(f=>f.addEventListener('submit',async e=>{ e.preventDefault(); const fd=new FormData(f); try{ await Api.post(`/api/labs/${f.dataset.occ}/occupancies`,{kind:fd.get('kind'),startAt:fd.get('startAt')+':00',endAt:fd.get('endAt')+':00'}); UI.toast('占用已登记'); }catch(err){UI.toast(err.message);} }));
+    let hashes={};
+    el.querySelectorAll('[data-preview]').forEach(b=>b.addEventListener('click',async()=>{ const f=b.closest('form'); const fd=new FormData(f); try{ const d=await Api.post(`/api/labs/${b.dataset.preview}/closure/preview`,{startAt:fd.get('startAt')+':00',endAt:fd.get('endAt')+':00'}); hashes[b.dataset.preview]=d.previewHash; document.getElementById('prev-'+b.dataset.preview).textContent=`影响预约 ${d.affectedReservations.length} 条，排课 ${d.affectedOccupancies.length} 条`; }catch(e){UI.toast(e.message);} }));
+    el.querySelectorAll('form[data-closure]').forEach(f=>f.addEventListener('submit',async e=>{ e.preventDefault(); const fd=new FormData(f); try{ await Api.post(`/api/labs/${f.dataset.closure}/closure/confirm`,{startAt:fd.get('startAt')+':00',endAt:fd.get('endAt')+':00',reason:fd.get('reason'),previewHash:hashes[f.dataset.closure]}); UI.toast('已关闭'); }catch(err){UI.toast(err.message);} }));
+  }catch(e){ el.innerHTML=`<p class="error">${Utils.esc(e.message)}</p>`; }
+};

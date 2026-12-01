@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>实验室管理系统</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" data-i18n="appTitle">实验室管理系统</div>
+  <div class="top-actions">
+    <button id="langBtn" type="button" aria-label="切换语言 / Switch language">EN</button>
+    <span id="userInfo" aria-live="polite"></span>
+    <button id="logoutBtn" type="button" hidden data-i18n="logout">退出登录</button>
+  </div>
+</header>
+<div class="layout">
+  <nav id="sideNav" aria-label="主导航"></nav>
+  <main id="app" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views/login.js"></script>
+<script src="js/views/dashboard.js"></script>
+<script src="js/views/labs.js"></script>
+<script src="js/views/lab-apply.js"></script>
+<script src="js/views/admin-labs.js"></script>
+<script src="js/views/reserve.js"></script>
+<script src="js/views/my-reservations.js"></script>
+<script src="js/views/review.js"></script>
+<script src="js/views/post-use.js"></script>
+<script src="js/views/equipments.js"></script>
+<script src="js/views/borrowings.js"></script>
+<script src="js/views/notifications.js"></script>
+<script src="js/views/users.js"></script>
+<script src="js/views/audit.js"></script>
+<script src="js/router.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "lab-management-system",
+  "version": "1.0.0",
+  "description": "实验室管理系统前端实训 - 原生前端 + 自建轻量后端 (PRD V0.4)",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/app.js",
+    "seed": "node server/seed.js",
+    "test": "node server/test/api.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
